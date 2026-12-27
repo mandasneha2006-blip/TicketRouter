@@ -5,7 +5,7 @@ import requests
 import pandas as pd
 
 from datetime import datetime, timezone
-from evidently import Report
+from evidently import Report, Dataset, DataDefinition
 from evidently.presets import DataDriftPreset
 
 
@@ -84,9 +84,14 @@ def run_monitoring():
 
     report = Report([DataDriftPreset()])
 
+    definition = DataDefinition(
+        numerical_columns=["text_length", "word_count"],
+        categorical_columns=["queue"]
+    )
+
     snapshot = report.run(
-        current_data=current,
-        reference_data=reference
+        current_data=Dataset.from_pandas(current, data_definition=definition),
+        reference_data=Dataset.from_pandas(reference, data_definition=definition)
     )
 
     report_data = snapshot.dict()
